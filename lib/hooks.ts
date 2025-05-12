@@ -3,7 +3,6 @@ import {
   useEffect,
   useState,
   RefObject,
-  MutableRefObject,
   useRef,
   DependencyList,
 } from 'react';
@@ -157,22 +156,22 @@ export const useDimensions = (options: IOptions = {}): Dimensions => {
   return dimensions;
 };
 
-export function useRectEffect<T extends HTMLElement>(
+export function useRectEffect<T extends HTMLElement | null>(
   effect: (rect: Rect | null) => void,
-  ref: RefObject<T> | MutableRefObject<T>,
+  ref: RefObject<T>,
   deps?: DependencyList,
 ): void;
 
-export function useRectEffect<T extends HTMLElement>(
+export function useRectEffect<T extends HTMLElement | null>(
   effect: (rect: Rect | null) => void,
-  ref: RefObject<T> | MutableRefObject<T>,
+  ref: RefObject<T>,
   options: FullOptions,
   deps?: DependencyList,
 ): void;
 
-export function useRectEffect<T extends HTMLElement>(
+export function useRectEffect<T extends HTMLElement | null>(
   effect: (rect: Rect | null) => void,
-  ref: RefObject<T> | MutableRefObject<T>,
+  ref: RefObject<T>,
   third?: any,
   fourth?: any,
 ) {
@@ -182,25 +181,25 @@ export function useRectEffect<T extends HTMLElement>(
     {
       ...options,
       recalculateLayoutBeforeUpdate: () =>
-        ref.current ? ref.current.getBoundingClientRect() : null,
+        ref?.current ? ref.current.getBoundingClientRect() : null,
     },
-    [ref.current, ...deps],
+    [ref?.current, ...deps],
   );
 }
 
-export function useRect<T extends HTMLElement>(
-  ref: RefObject<T> | MutableRefObject<T>,
+export function useRect<T extends HTMLElement | null>(
+  ref: RefObject<T>,
   deps?: DependencyList,
 ): Rect | null;
 
-export function useRect<T extends HTMLElement>(
-  ref: RefObject<T> | MutableRefObject<T>,
+export function useRect<T extends HTMLElement | null>(
+  ref: RefObject<T>,
   options: FullOptions,
   deps?: DependencyList,
 ): Rect | null;
 
-export function useRect<T extends HTMLElement>(
-  ref: RefObject<T> | MutableRefObject<T>,
+export function useRect<T extends HTMLElement | null>(
+  ref: RefObject<T>,
   second: any,
   third?: any,
 ): Rect | null {
