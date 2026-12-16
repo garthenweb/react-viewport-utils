@@ -228,4 +228,37 @@ describe('ObserveViewport', () => {
       null,
     );
   });
+
+  it('should not register a listener for a render that was never committed', () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    const updateFnMock = jest.fn(() => null);
+    const committedUpdateFnMock = jest.fn(() => null);
+    const Throw = () => {
+      throw new Error('discard render');
+    };
+    class Boundary extends React.Component<{}, { failed: boolean }> {
+      state = { failed: false };
+      static getDerivedStateFromError() {
+        return { failed: true };
+      }
+      render() {
+        return this.state.failed ? null : this.props.children;
+      }
+    }
+    render(
+      <ViewportProvider>
+        <ObserveViewport onUpdate={committedUpdateFnMock} />
+        <Boundary>
+          <ObserveViewport onUpdate={updateFnMock} />
+          <Throw />
+        </Boundary>
+      </ViewportProvider>,
+    );
+    window.scrollTo(0, 500);
+    jest.advanceTimersByTime(1000);
+
+    expect(committedUpdateFnMock).toHaveBeenCalled();
+    expect(updateFnMock).not.toHaveBeenCalled();
+    (console.error as jest.Mock).mockRestore();
+  });
 });
