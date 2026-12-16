@@ -48,6 +48,31 @@ interface Context {
   version: string;
 }
 
+interface ListenerRegistrationProps {
+  context: Context;
+  register: (context: Context) => void;
+}
+
+/**
+ * Registers in componentDidMount instead of during render, so a render that
+ * React throws away or restarts (concurrent rendering) never adds a listener.
+ */
+class ListenerRegistration extends React.Component<ListenerRegistrationProps> {
+  componentDidMount() {
+    this.props.register(this.props.context);
+  }
+
+  componentDidUpdate(prevProps: ListenerRegistrationProps) {
+    if (prevProps.context !== this.props.context) {
+      this.props.register(this.props.context);
+    }
+  }
+
+  render() {
+    return null;
+  }
+}
+
 export default class ObserveViewport extends React.Component<Props, State> {
   private removeViewportChangeListener?: (
     handler: ViewportChangeHandler,
@@ -175,12 +200,19 @@ export default class ObserveViewport extends React.Component<Props, State> {
     return null;
   };
 
+  private renderListenerRegistration = (context: Context) => (
+    <ListenerRegistration
+      context={context}
+      register={this.registerViewportListeners}
+    />
+  );
+
   render() {
     const { children } = this.props;
     return (
       <React.Fragment>
         <ViewportContext.Consumer>
-          {this.registerViewportListeners}
+          {this.renderListenerRegistration}
         </ViewportContext.Consumer>
         {children ? children(this.state) : null}
       </React.Fragment>
